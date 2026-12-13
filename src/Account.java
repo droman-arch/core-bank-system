@@ -2,9 +2,10 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.Collections;
 import java.util.Optional;
-import java.util.stream.Collectors;
+//import java.util.stream.Collectors;
 import java.util.concurrent.locks.ReentrantLock;
 enum TransactionType {
     DEPOSIT,
@@ -49,15 +50,16 @@ class Account{
     lock.lock();
 try{
     //Check if the amount is valid
+    if(amount.compareTo(BigDecimal.ZERO) <= 0 || amount == null){
+        throw new IllegalArgumentException("Invalid amount.Amount must be greater than zero");
+    }
+    Objects.requireNonNull(feeStrategy, "Fee Strategy cannot be null");
      BigDecimal fee = feeStrategy.calculateFee(amount);
      BigDecimal totalDebit = amount.add(fee);
-    if(amount.compareTo(BigDecimal.ZERO) <= 0){
-        throw new IllegalArgumentException("Invalid amount.Amount must be greater than zero");
-    }else if(totalDebit.compareTo(this.balance) > 0){
+    if(totalDebit.compareTo(this.balance) > 0){
         throw new InsufficientFundsException(this.balance, totalDebit);
-    }else{
-        balance = balance.subtract(totalDebit);
     }
+    this.balance = this.balance.subtract(totalDebit);
     //Record the transaction
         Transaction tx = new Transaction(
             UUID.randomUUID(),
@@ -71,6 +73,26 @@ try{
     lock.unlock();
   }
 }
+public void transfer(Account to, Account from, BigDecimal amount){
+   if(from.getUuid() == to.getUuid()){
+    throw new IllegalArgumentException("Self-transfer not allowed");
+   }
+   Account firstLock = from.getUuid().compareTo(to.getUuid()) > 0 ? from : to;
+   Account secondLock = from.getUuid().compareTo(to.getUuid()) > 0 ? to : from;
+
+   firstLock.getLock().lock();
+   try{
+    secondLock.getLock().lock();
+    try{
+        from.withdraw(amount, new PercentageFeeStrategy());
+        to.deposit(amount);
+    }finally{
+        secondLock.getLock().unlock();
+    }
+   }finally{
+    firstLock.getLock().unlock();
+   }
+}
   public UUID getUuid(){
     return this.accountId;
   }
@@ -79,6 +101,9 @@ try{
   }
   public BigDecimal getBalance(){
     return this.balance;
+  }
+  public ReentrantLock getLock(){
+    return this.lock;
   }
   public List<Transaction> accessList(){
     return Collections.unmodifiableList(this.translist);
