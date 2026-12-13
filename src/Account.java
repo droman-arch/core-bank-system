@@ -3,6 +3,7 @@ import java.util.UUID;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Optional;
 //import java.util.stream.Collectors;
@@ -20,7 +21,7 @@ class Account{
    private final UUID accountId = UUID.randomUUID();
    private final String holderName;
    private BigDecimal balance;
-   private  List <Transaction> translist;
+   private  List <Transaction> translist = new ArrayList<>();
     Account(String holderName, BigDecimal initialBalance){
         this.holderName = holderName;
         this.balance = initialBalance;
