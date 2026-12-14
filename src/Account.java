@@ -74,7 +74,7 @@ try{
     lock.unlock();
   }
 }
-public void transfer(Account to, Account from, BigDecimal amount){
+public void transfer(Account from, Account to, BigDecimal amount){
    if(from.getUuid() == to.getUuid()){
     throw new IllegalArgumentException("Self-transfer not allowed");
    }
