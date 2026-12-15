@@ -13,7 +13,7 @@ enum TransactionType {
     WITHDRAWAL,
     TRANSFER,
 }
-record Transaction( UUID Id, Instant timestamp, BigDecimal amount, TransactionType type, String description) {
+record Transaction( UUID id, Instant timestamp, BigDecimal amount, TransactionType type, String description) {
     //add compact constrcuctor later
      }
 class Account{
@@ -106,7 +106,7 @@ public void transfer(Account from, Account to, BigDecimal amount){
   public ReentrantLock getLock(){
     return this.lock;
   }
-  public List<Transaction> accessList(){
+  public List<Transaction> getTransactions(){
     return Collections.unmodifiableList(this.translist);
  } 
  public List<Transaction> filterByType(TransactionType type){

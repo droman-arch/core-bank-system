@@ -14,7 +14,7 @@ public class AccountTest {
     void shouldDepositSuccessfully(){
         account.deposit(new BigDecimal("50.00"));
         assertEquals(new BigDecimal("150.00"), account.getBalance());
-        assertEquals(1, account.accessList().size());
+        assertEquals(1, account.getTransactions().size());
     }
     @Test
     void shouldThrowWhenWithdrawMoreThanBalance(){
